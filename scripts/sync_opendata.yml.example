@@ -1,0 +1,29 @@
+name: Sync Kaohsiung Toilets OpenData
+
+on:
+  schedule:
+    # 每週一台灣時間 04:00（UTC 週日 20:00）
+    - cron: "0 20 * * 0"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install httpx python-dotenv supabase
+
+      - name: Run sync script
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MOENV_OPENDATA_URL: ${{ secrets.MOENV_OPENDATA_URL }}
+        run: python scripts/sync_opendata.py
